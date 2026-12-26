@@ -22,10 +22,29 @@ def valid_page(value: object) -> bool:
         url = urlsplit(value)
         return (
             url.scheme == "https" and bool(url.hostname)
+            and url.hostname.endswith(".invalid") and "\\" not in value
             and url.username is None and url.port != 0
         )
     except ValueError:
         return False
+
+
+def show_graph(entries: list[tuple[str, str, str]]) -> None:
+    """Render each directed pair once, without following links."""
+    console.print(Text("Граф ссылок • ДЕМО", style="bold cyan"))
+    edges = dict.fromkeys(
+        (source.removeprefix("https://"), target.removeprefix("https://"))
+        for source, target, _ in entries
+    )
+    for source, target in edges:
+        line = Text(source, style="cyan", overflow="fold")
+        if len(source) + len(target) + 4 <= console.width:
+            line.append(" -> ", style="bold yellow")
+        else:
+            line.append("\n -> ", style="bold yellow")
+        line.append(target, style="green")
+        console.print(line)
+    console.print()
 
 
 def show_results(rows: list[Link]) -> None:
@@ -48,13 +67,14 @@ def show_results(rows: list[Link]) -> None:
             continue
         entries.append((row.source, row.target, stamp))
 
-    console.print(Text(f"Число связей — {len(entries)}", style="bold"))
+    console.print(Text(f"Число связей — {len({(src, dst) for src, dst, _ in entries})}", style="bold"))
     if len(rows) > len(entries):
         console.print(f"Пропущено некорректных записей — {len(rows) - len(entries)}", style="yellow")
     if not entries:
         console.print("Нет пригодных записей." if rows else "Подтверждённых ссылок нет.")
         return
 
+    show_graph(entries)
     labels = ("Источник", "Цель", "Дата проверки (UTC)")
     if console.width < 72:
         for index, entry in enumerate(entries, 1):
