@@ -1,5 +1,6 @@
 from .demo import DemoRun, run_demo
 from .display import APP_NAME, console, show_logo
+from .export import export_demo
 from .history import show_history
 
 
@@ -18,6 +19,8 @@ def run_menu() -> None:
     while True:
         for key, label in options.items():
             console.print(f"[{key}] {label}", markup=False)
+        if runs:
+            console.print("[E] Экспорт последнего демо", markup=False)
         choice = console.input(f"{APP_NAME} > ").strip()
         if choice == "0":
             return
@@ -25,6 +28,8 @@ def run_menu() -> None:
             run = run_demo()
             if run is not None:
                 runs.append(run)
+        elif choice.lower() == "e" and runs:
+            export_demo(runs[-1])
         elif choice == "2":
             show_history(runs)
         elif choice in options:

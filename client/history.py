@@ -2,6 +2,7 @@
 
 from .demo import DemoRun
 from .display import console
+from .export import export_demo
 from .results import show_results
 
 
@@ -19,6 +20,7 @@ def show_history(runs: list[DemoRun]) -> None:
             markup=False, highlight=False,
         )
 
+    selected = None
     while True:
         try:
             choice = console.input("Номер записи • Enter или 0 — в меню > ").strip()
@@ -27,9 +29,14 @@ def show_history(runs: list[DemoRun]) -> None:
             return
         if choice in ("", "0"):
             return
+        if choice.lower() == "e" and selected is not None:
+            export_demo(selected)
+            continue
         if choice not in choices:
             console.print("Выбери номер из списка.", style="yellow")
             continue
         run = choices[choice]
         console.print(f"ДЕМО • Запись №{choice} • {run.finished:%d.%m.%Y %H:%M:%S} UTC")
+        selected = run
         show_results(list(run.links))
+        console.print(f"[E] Экспорт записи №{choice}", markup=False)
